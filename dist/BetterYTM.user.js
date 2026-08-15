@@ -7,7 +7,7 @@
 // @license           AGPL-3.0-or-later
 // @author            Sv443
 // @copyright         Sv443 (https://github.com/Sv443)
-// @icon              https://cdn.jsdelivr.net/gh/Sv443/BetterYTM@7c1e2ea0/assets/images/logo/logo_dev_48.png
+// @icon              http://localhost:8710/assets/images/logo/logo_dev_48.png?b=3pOtjiI5uKV5
 // @match             https://music.youtube.com/*
 // @match             https://www.youtube.com/*
 // @match             https://m.youtube.com/*
@@ -109,8 +109,8 @@
 // @grant             GM.openInTab
 // @grant             GM.registerMenuCommand
 // @grant             unsafeWindow
-// @require           https://cdn.jsdelivr.net/npm/@sv443-network/coreutils@3.7.1/dist/CoreUtils.umd.js
-// @require           https://cdn.jsdelivr.net/npm/@sv443-network/userutils@10.6.0/dist/UserUtils.umd.js
+// @require           https://cdn.jsdelivr.net/npm/@sv443-network/coreutils@3.8.0/dist/CoreUtils.umd.js
+// @require           https://cdn.jsdelivr.net/npm/@sv443-network/userutils@11.0.0/dist/UserUtils.umd.js
 // @require           https://cdn.jsdelivr.net/npm/marked@17.0.4/lib/marked.umd.js
 // @require           https://cdn.jsdelivr.net/npm/compare-versions@6.1.1/lib/umd/index.js
 // @require           https://cdn.jsdelivr.net/npm/dompurify@3.3.3
@@ -134,13 +134,13 @@
   ┌────────────────┬───────────────────────────────┬────────────────────────────────────────────────────────────────────────────┐
   │ Build Mode:    │ development                   │ (Affects default config values, GM menu commands, and dev tooltips)        │
   ├────────────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────┤
-  │ Build Time:    │ Thu, 13 Aug 2026 00:38:54 GMT │ (UTC timestamp of when the script was built)                               │
+  │ Build Time:    │ Sat, 15 Aug 2026 22:46:53 GMT │ (UTC timestamp of when the script was built)                               │
   ├────────────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────┤
-  │ Build Number:  │ 7c1e2ea0                      │ (8-character SHA of the previous Git commit)                               │
+  │ Build Number:  │ 346c55f3                      │ (8-character SHA of the previous Git commit)                               │
   ├────────────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────┤
-  │ Build UID:     │ IuA4xWzs2j4P                  │ (Random string appended to URLs to force-refresh cached assets)            │
+  │ Build UID:     │ 3pOtjiI5uKV5                  │ (Random string appended to URLs to force-refresh cached assets)            │
   ├────────────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────┤
-  │ Asset Source:  │ jsdelivr                      │ (Where all assets like image files, styles, JSONs, etc. are loaded from)   │
+  │ Asset Source:  │ local                         │ (Where all assets like image files, styles, JSONs, etc. are loaded from)   │
   ├────────────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────┤
   │ Source Branch: │ develop                       │ (Branch used when targeting anything on the Git repo, like loading assets) │
   ├────────────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────┤
@@ -539,15 +539,15 @@
 	/** Which host the userscript was installed from. */
 	var host$1 = "github";
 	/** The build number of the userscript. */
-	var buildNumber$1 = "7c1e2ea0";
+	var buildNumber$1 = "346c55f3";
 	/** When the script was built, as a UNIX timestamp. */
-	var buildTimestamp = 1786581534851;
+	var buildTimestamp = 1786834013925;
 	/** The source of the assets - github, jsdelivr or local. */
-	var assetSource = "jsdelivr";
+	var assetSource = "local";
 	/** The port of the dev server. */
 	var devServerPort = 8710;
 	/** URL to the changelog file */
-	var changelogUrl = `https://raw.githubusercontent.com/${repo}/develop/changelog.md?build=${buildNumber$1}`;
+	var changelogUrl = `http://localhost:${devServerPort}/changelog.md?build=${buildNumber$1}`;
 	/** The URL search parameters at the earliest possible time */
 	var initialParams$1 = new URL(location.href).searchParams;
 	/** Timestamp of when the script was initialized. */
@@ -1571,8 +1571,8 @@
 			"openuserjs": "https://openuserjs.org/scripts/Sv443/BetterYTM"
 		},
 		dependencies: {
-			"@sv443-network/coreutils": "3.7.1",
-			"@sv443-network/userutils": "10.6.0",
+			"@sv443-network/coreutils": "3.8.0",
+			"@sv443-network/userutils": "11.0.0",
 			"compare-versions": "6.1.1",
 			"dompurify": "3.3.3",
 			"marked": "17.0.4",
@@ -6169,12 +6169,15 @@ ytmusic-section-list-renderer[page-type="MUSIC_PAGE_TYPE_PLAYLIST"] ytmusic-shel
 			method: "GET",
 			url: `https://github.com/${repo}/releases/latest`
 		});
-		const validUrl = res.finalUrl.includes(`https://github.com/Sv443/BetterYTM/releases/tag/`) ? res.finalUrl : void 0;
 		const noNewVerFound = () => notifyNoNewVerFound ? showPrompt({
 			type: "alert",
 			message: t("no_new_version_found")
 		}) : void 0;
-		const latestTag = validUrl?.split("/").pop()?.replace(/[a-zA-Z]/g, "");
+		let latestTag;
+		try {
+			const { hostname, pathname } = new URL(res.finalUrl);
+			if (hostname === "github.com" && pathname.startsWith(`/Sv443/BetterYTM/releases/tag/`)) latestTag = pathname.split("/").pop()?.replace(/[a-zA-Z]/g, "");
+		} catch {}
 		if (!latestTag || !(0, compare_versions.validateStrict)(latestTag)) return await noNewVerFound();
 		loggers.misc.info("Version check results - current version:", scriptInfo$1.version, "- latest version:", latestTag, "- from URL:", res.finalUrl, LogLevel.Info);
 		if ((0, compare_versions.compare)(scriptInfo$1.version, latestTag, "<")) {
@@ -10851,7 +10854,7 @@ Build #${buildNumber$1} (dev mode)
 ${scriptInfo$1.name} encountered a fatal error during initialization and will not work correctly, if at all.
 For information on what caused this error, please refer to the JS console.
 
-${`Please report this bug using the issue tracker on GitHub:\n${package_default.bugs.url}\n\nFor now, you can try reinstalling the script or downgrading to a previous version that worked for you.`}${`\n\n⚠️ You're running a development version of the script, so it might just be in a broken state at the moment. Either downgrade to the latest stable release, or check back later on the following page for an updated version:\n${package_default.devVersionUrl}`}`);
+${`⚠️ The assetSource constant is set to "local", so this is likely due to the development server not running. This can be confirmed if there are NetworkErrors in the console when fetching ${scriptInfo$1.name} resources.\nPlease run "pnpm dev" or "pnpm serve" in the project directory and reload the page.`}${`\n\n⚠️ You're running a development version of the script, so it might just be in a broken state at the moment. Either downgrade to the latest stable release, or check back later on the following page for an updated version:\n${package_default.devVersionUrl}`}`);
 		}
 	}
 	/** Called when the DOM has finished loading and can be queried and altered by the userscript */
@@ -11261,7 +11264,7 @@ ${`Please report this bug using the issue tracker on GitHub:\n${package_default.
 		isAny && GM.registerMenuCommand(getCmdName("🗂️", "menu_command.collect_sessions"), () => {
 			const sessions = [[broadcastTxID, {
 				sessionId: getSessionId(),
-				buildNumber: "7c1e2ea0",
+				buildNumber: "346c55f3",
 				version: scriptInfo$1.version,
 				title: document.title,
 				domain: getDomain(),
